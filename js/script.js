@@ -176,6 +176,7 @@
     go(0); syncToggle(); start();
   }
 
+  const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const renderNews = (items) => {
     newsGrid.innerHTML = '';
     items.slice(0, 6).forEach(item => {
@@ -202,12 +203,18 @@
           ? `<div class="news-card__thumb news-card__thumb--photo" style="background-image:url('${single}')"></div>`
           : `<div class="news-card__thumb"></div>`;
       }
+      // Berita panjang: ringkasan tampil, sisanya dibuka lewat "Baca selengkapnya" (elemen <details> bawaan browser, ramah keyboard)
+      const moreHtml = item.more
+        ? `<details class="news-card__more"><summary>Baca selengkapnya</summary>${String(item.more).split(/\n{2,}/).map((par) => par.trim()).filter(Boolean)
+            .map((par) => `<p${par.charAt(0) === '#' ? ' class="news-card__tags"' : ''}>${escHtml(par)}</p>`).join('')}</details>`
+        : '';
       card.innerHTML = `
         ${thumb}
         <div class="news-card__body">
           <span class="news-card__date">${item.date}</span>
           <h4>${item.title}</h4>
           <p>${item.excerpt}</p>
+          ${moreHtml}
         </div>`;
       newsGrid.appendChild(card);
       const carousel = card.querySelector('.news-carousel');
